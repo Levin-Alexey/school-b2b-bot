@@ -1,0 +1,29 @@
+name: Deploy to Yandex Cloud Functions
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy function
+        uses: yc-actions/yc-sls-function@v3
+        with:
+          yc-sa-json-credentials: ${{ secrets.YC_SA_JSON_CREDENTIALS }}
+          function-id: ${{ secrets.YC_FUNCTION_ID }}
+          runtime: python312
+          entrypoint: main.handler
+          memory: 128Mb
+          execution-timeout: 10s
+          source-root: .
+          exclude: |
+            .git
+            .github
+            .gitignore
+            README.md
