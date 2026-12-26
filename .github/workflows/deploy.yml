@@ -16,7 +16,8 @@ jobs:
         uses: yc-actions/yc-sls-function@v3
         with:
           yc-sa-json-credentials: ${{ secrets.YC_SA_JSON_CREDENTIALS }}
-          function-id: ${{ secrets.YC_FUNCTION_ID }}
+          folder-id: ${{ secrets.YC_FOLDER_ID }}
+          function-name: имя-вашей-функции
           runtime: python312
           entrypoint: main.handler
           memory: 128Mb
