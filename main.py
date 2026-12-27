@@ -105,6 +105,7 @@ def handle_message(message: dict):
         return
 
     if text.startswith("/start"):
+        send_message(chat_id, WELCOME_TEXT, reply_markup=main_menu_keyboard())
         user = message.get("from") or {}
         user_id = user.get("id") or chat_id
         save_user_on_start(
@@ -112,7 +113,6 @@ def handle_message(message: dict):
             username=user.get("username", ""),
             first_name=user.get("first_name", ""),
         )
-        send_message(chat_id, WELCOME_TEXT, reply_markup=main_menu_keyboard())
     else:
         send_message(
             chat_id,

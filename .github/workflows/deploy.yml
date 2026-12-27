@@ -20,7 +20,7 @@ jobs:
           function-name: b2bai
           runtime: python312
           entrypoint: main.handler
-          memory: 128Mb
+          memory: 512Mb
           execution-timeout: 10s
           source-root: .
           exclude: |
