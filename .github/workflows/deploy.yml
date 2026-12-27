@@ -18,7 +18,6 @@ jobs:
           yc-sa-json-credentials: ${{ secrets.YC_SA_JSON_CREDENTIALS }}
           folder-id: ${{ secrets.YC_FOLDER_ID }}
           function-name: b2bai
-          service-account-id: aje4sgjssa7fa5up7ca1
           runtime: python312
           entrypoint: main.handler
           memory: 128Mb
