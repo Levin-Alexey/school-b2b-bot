@@ -1,6 +1,7 @@
 import json
 import os
 import time
+import urllib.error
 import urllib.request
 
 from services.ydb_client import save_user_on_start
@@ -11,29 +12,44 @@ SECRET_TOKEN = os.environ.get("SECRET_TOKEN", "")
 
 # --- Работа с Telegram API (без сторонних библиотек) ---
 
-def tg_request(method: str, payload: dict) -> dict | None:
+def tg_request(method: str, payload: dict, retries: int = 2) -> dict | None:
     if not BOT_TOKEN:
         print("ERROR: BOT_TOKEN is empty")
         return None
 
+    if retries < 1:
+        raise ValueError("retries must be at least 1")
+
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/{method}"
     data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=data,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
 
-    start = time.time()
-    try:
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            body = resp.read().decode("utf-8")
-            print(f"TG OK | {method} | {resp.status} | {time.time() - start:.2f}s")
-            return json.loads(body)
-    except Exception as e:
-        print(f"TG ERROR | {method} | {type(e).__name__}: {e}")
-        return None
+    for attempt in range(1, retries + 1):
+        req = urllib.request.Request(
+            url,
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        start = time.time()
+        try:
+            with urllib.request.urlopen(req, timeout=2) as resp:
+                body = resp.read().decode("utf-8")
+                print(
+                    f"TG OK | {method} | attempt={attempt} | "
+                    f"{resp.status} | {time.time() - start:.2f}s"
+                )
+                return json.loads(body)
+        except (urllib.error.URLError, TimeoutError) as e:
+            print(
+                f"TG ERROR | {method} | attempt={attempt} | "
+                f"{type(e).__name__}: {e}"
+            )
+            if attempt < retries:
+                time.sleep(0.3)
+        except Exception as e:
+            print(f"TG ERROR | {method} | {type(e).__name__}: {e}")
+            return None
+    return None
 
 
 def send_message(chat_id: int, text: str, reply_markup: dict | None = None):
