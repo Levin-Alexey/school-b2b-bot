@@ -3,6 +3,8 @@ import os
 import time
 import urllib.request
 
+from services.ydb_client import save_user_on_start
+
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 SECRET_TOKEN = os.environ.get("SECRET_TOKEN", "")
 
@@ -103,6 +105,13 @@ def handle_message(message: dict):
         return
 
     if text.startswith("/start"):
+        user = message.get("from") or {}
+        user_id = user.get("id") or chat_id
+        save_user_on_start(
+            user_id,
+            username=user.get("username", ""),
+            first_name=user.get("first_name", ""),
+        )
         send_message(chat_id, WELCOME_TEXT, reply_markup=main_menu_keyboard())
     else:
         send_message(
