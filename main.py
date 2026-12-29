@@ -4,6 +4,9 @@ import time
 import urllib.error
 import urllib.request
 
+from handlers import HandlerContext
+from handlers import apply as apply_handlers
+from handlers import menu as menu_handlers
 from services.ydb_client import save_user_on_start
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
@@ -84,12 +87,13 @@ def answer_callback(callback_query_id: str):
 def main_menu_keyboard() -> dict:
     return {
         "inline_keyboard": [
-            [{"text": "📚 Программа обучения", "callback_data": "menu_program"}],
-            [{"text": "💼 Кейсы и результаты", "callback_data": "menu_cases"}],
-            [{"text": "🎯 Форматы и стоимость", "callback_data": "menu_formats"}],
-            [{"text": "📝 Записаться на консультацию", "callback_data": "menu_apply"}],
-            [{"text": "🤖 Нужно внедрение ИИ под ключ", "callback_data": "menu_integration"}],
-            [{"text": "📄 Политика обработки ПДн", "callback_data": "menu_privacy"}],
+            [{"text": "🎓 Программы обучения", "callback_data": "menu_program"}],
+            [{"text": "🎯 Подобрать обучение для компании", "callback_data": "menu_company"}],
+            [{"text": "📊 Кейсы и результаты", "callback_data": "menu_cases"}],
+            [{"text": "💼 Формат и стоимость", "callback_data": "menu_formats"}],
+            [{"text": "💬 Задать вопрос", "callback_data": "menu_question"}],
+            [{"text": "🤖 Внедрение ИИ под ключ", "callback_data": "menu_integration"}],
+            [{"text": "📄 Правовые документы", "callback_data": "menu_privacy"}],
         ]
     }
 
@@ -104,11 +108,19 @@ def back_to_menu_keyboard() -> dict:
 
 
 WELCOME_TEXT = (
-    "<b>Школа ИИ для бизнеса — Neuron_AI</b>\n\n"
+    "<b>Школа ИИ для бизнеса - Neuron_AI</b>\n\n"
     "Обучаем команды и руководителей внедрять нейросети в рабочие процессы: "
     "без воды, на реальных задачах вашей компании.\n\n"
     "Выберите интересующий раздел:"
 )
+
+
+def _handler_context() -> HandlerContext:
+    return HandlerContext(
+        edit_message=edit_message,
+        welcome_text=WELCOME_TEXT,
+        main_menu_keyboard=main_menu_keyboard,
+    )
 
 
 # --- Обработка событий ---
@@ -121,7 +133,6 @@ def handle_message(message: dict):
         return
 
     if text.startswith("/start"):
-        send_message(chat_id, WELCOME_TEXT, reply_markup=main_menu_keyboard())
         user = message.get("from") or {}
         user_id = user.get("id") or chat_id
         save_user_on_start(
@@ -129,6 +140,7 @@ def handle_message(message: dict):
             username=user.get("username", ""),
             first_name=user.get("first_name", ""),
         )
+        send_message(chat_id, WELCOME_TEXT, reply_markup=main_menu_keyboard())
     else:
         send_message(
             chat_id,
@@ -137,65 +149,35 @@ def handle_message(message: dict):
         )
 
 
+CALLBACK_HANDLERS = {
+    "menu_main": menu_handlers.handle_menu_main,
+    "menu_program": menu_handlers.handle_menu_program,
+    "menu_program_business": menu_handlers.handle_menu_program_business,
+    "menu_business_content": menu_handlers.handle_menu_business_content,
+    "menu_business_results": menu_handlers.handle_menu_business_results,
+    "menu_business_format": menu_handlers.handle_menu_business_format,
+    "menu_business_discuss": menu_handlers.handle_menu_business_discuss,
+    "menu_program_development": menu_handlers.handle_menu_program_development,
+    "menu_program_choose": menu_handlers.handle_menu_program_choose,
+    "menu_company": menu_handlers.handle_menu_company,
+    "menu_cases": menu_handlers.handle_menu_cases,
+    "menu_formats": menu_handlers.handle_menu_formats,
+    "menu_question": menu_handlers.handle_menu_question,
+    "menu_integration": menu_handlers.handle_menu_integration,
+    "menu_privacy": menu_handlers.handle_menu_privacy,
+    "menu_apply": apply_handlers.handle_menu_apply,
+}
+
+
 def handle_callback(callback: dict):
     callback_id = callback.get("id")
-    data = callback.get("data", "")
-    message = callback.get("message") or {}
-    chat_id = (message.get("chat") or {}).get("id")
-    message_id = message.get("message_id")
-
     if callback_id:
         answer_callback(callback_id)
 
-    if not chat_id or not message_id:
-        return
-
-    if data == "menu_main":
-        edit_message(chat_id, message_id, WELCOME_TEXT, reply_markup=main_menu_keyboard())
-    elif data == "menu_program":
-        edit_message(
-            chat_id,
-            message_id,
-            "<b>Программа обучения</b>\n\nРаздел в разработке. Здесь будет описание модулей.",
-            reply_markup=back_to_menu_keyboard(),
-        )
-    elif data == "menu_cases":
-        edit_message(
-            chat_id,
-            message_id,
-            "<b>Кейсы и результаты</b>\n\nРаздел в разработке. Здесь будут примеры обученных команд.",
-            reply_markup=back_to_menu_keyboard(),
-        )
-    elif data == "menu_formats":
-        edit_message(
-            chat_id,
-            message_id,
-            "<b>Форматы и стоимость</b>\n\nРаздел в разработке. Здесь будут тарифы и форматы.",
-            reply_markup=back_to_menu_keyboard(),
-        )
-    elif data == "menu_apply":
-        edit_message(
-            chat_id,
-            message_id,
-            "<b>Запись на консультацию</b>\n\nСкоро здесь появится согласие на обработку ПДн и сбор заявки.",
-            reply_markup=back_to_menu_keyboard(),
-        )
-    elif data == "menu_integration":
-        edit_message(
-            chat_id,
-            message_id,
-            "<b>Внедрение ИИ под ключ</b>\n\n"
-            "Если нужно не обучение сотрудников, а разработка ИИ-агентов или автоматизации — "
-            "переходите в основной раздел компании Neuron_AI.",
-            reply_markup=back_to_menu_keyboard(),
-        )
-    elif data == "menu_privacy":
-        edit_message(
-            chat_id,
-            message_id,
-            "<b>Политика обработки ПДн</b>\n\nЗдесь будет ссылка на документ и реквизиты оператора.",
-            reply_markup=back_to_menu_keyboard(),
-        )
+    data = callback.get("data", "")
+    callback_handler = CALLBACK_HANDLERS.get(data)
+    if callback_handler is not None:
+        callback_handler(callback, _handler_context())
 
 
 # --- Точка входа для Yandex Cloud Functions ---
