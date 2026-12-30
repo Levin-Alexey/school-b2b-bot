@@ -91,11 +91,11 @@ def replace_message(
     text: str,
     reply_markup: dict | None = None,
 ):
-    """Заменить сообщение новым, а при ошибке удаления отредактировать старое."""
+    """Удалить старое сообщение и отправить новое."""
     delete_result = delete_message(chat_id, message_id)
-    if delete_result and delete_result.get("ok") is True:
-        return send_message(chat_id, text, reply_markup=reply_markup)
-    return edit_message(chat_id, message_id, text, reply_markup=reply_markup)
+    if not delete_result or delete_result.get("ok") is not True:
+        print("TG ERROR | deleteMessage | could not remove previous menu message")
+    return send_message(chat_id, text, reply_markup=reply_markup)
 
 
 def answer_callback(callback_query_id: str):

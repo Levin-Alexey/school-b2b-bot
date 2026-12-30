@@ -125,6 +125,7 @@ def handle_menu_main(callback: dict, context: HandlerContext) -> None:
         context,
         context.welcome_text,
         context.main_menu_keyboard(),
+        replace=True,
     )
 
 

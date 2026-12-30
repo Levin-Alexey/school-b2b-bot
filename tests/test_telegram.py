@@ -46,10 +46,42 @@ class TelegramRequestTests(unittest.TestCase):
 
 class MenuTransitionTests(unittest.TestCase):
     @patch("main.tg_request", return_value={"ok": True})
-    def test_program_menu_replaces_message(self, request):
+    def test_menu_navigation_replaces_messages(self, request):
+        screens = (
+            ("menu_program", menu.PROGRAMS_TEXT, menu.programs_keyboard()),
+            ("menu_program_business", menu.BUSINESS_TEXT, menu.business_keyboard()),
+            ("menu_program", menu.PROGRAMS_TEXT, menu.programs_keyboard()),
+            ("menu_main", main.WELCOME_TEXT, main.main_menu_keyboard()),
+        )
+        for message_id, (data, text, keyboard) in enumerate(screens, start=7):
+            with self.subTest(data=data, message_id=message_id):
+                request.reset_mock()
+                main.handle_callback({
+                    "id": "callback",
+                    "data": data,
+                    "message": {"chat": {"id": 42}, "message_id": message_id},
+                })
+
+                self.assertEqual(
+                    [call.args[0] for call in request.call_args_list],
+                    ["answerCallbackQuery", "deleteMessage", "sendMessage"],
+                )
+                self.assertEqual(
+                    request.call_args_list[1].args[1],
+                    {"chat_id": 42, "message_id": message_id},
+                )
+                self.assertEqual(request.call_args_list[2].args[1], {
+                    "chat_id": 42,
+                    "text": text,
+                    "parse_mode": "HTML",
+                    "reply_markup": keyboard,
+                })
+
+    @patch("main.tg_request", side_effect=[{"ok": True}, None, {"ok": True}])
+    def test_failed_delete_still_sends_new_message(self, request):
         main.handle_callback({
             "id": "callback",
-            "data": "menu_program",
+            "data": "menu_program_business",
             "message": {"chat": {"id": 42}, "message_id": 7},
         })
 
@@ -57,13 +89,6 @@ class MenuTransitionTests(unittest.TestCase):
             [call.args[0] for call in request.call_args_list],
             ["answerCallbackQuery", "deleteMessage", "sendMessage"],
         )
-        self.assertEqual(request.call_args_list[1].args[1], {"chat_id": 42, "message_id": 7})
-        self.assertEqual(request.call_args_list[2].args[1], {
-            "chat_id": 42,
-            "text": menu.PROGRAMS_TEXT,
-            "parse_mode": "HTML",
-            "reply_markup": menu.programs_keyboard(),
-        })
 
 
 if __name__ == "__main__":
