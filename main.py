@@ -78,6 +78,26 @@ def edit_message(chat_id: int, message_id: int, text: str, reply_markup: dict | 
     return tg_request("editMessageText", payload)
 
 
+def delete_message(chat_id: int, message_id: int):
+    return tg_request(
+        "deleteMessage",
+        {"chat_id": chat_id, "message_id": message_id},
+    )
+
+
+def replace_message(
+    chat_id: int,
+    message_id: int,
+    text: str,
+    reply_markup: dict | None = None,
+):
+    """Заменить сообщение новым, а при ошибке удаления отредактировать старое."""
+    delete_result = delete_message(chat_id, message_id)
+    if delete_result and delete_result.get("ok") is True:
+        return send_message(chat_id, text, reply_markup=reply_markup)
+    return edit_message(chat_id, message_id, text, reply_markup=reply_markup)
+
+
 def answer_callback(callback_query_id: str):
     return tg_request("answerCallbackQuery", {"callback_query_id": callback_query_id})
 
@@ -118,6 +138,7 @@ WELCOME_TEXT = (
 def _handler_context() -> HandlerContext:
     return HandlerContext(
         edit_message=edit_message,
+        replace_message=replace_message,
         welcome_text=WELCOME_TEXT,
         main_menu_keyboard=main_menu_keyboard,
     )

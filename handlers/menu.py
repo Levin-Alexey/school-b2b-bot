@@ -88,11 +88,13 @@ def business_keyboard() -> dict:
     }
 
 
-def _edit_callback_message(
+def _show_callback_message(
     callback: dict,
     context: HandlerContext,
     text: str,
     reply_markup: dict,
+    *,
+    replace: bool = False,
 ) -> None:
     message = callback.get("message") or {}
     chat_id = (message.get("chat") or {}).get("id")
@@ -100,17 +102,25 @@ def _edit_callback_message(
     if chat_id is None or message_id is None:
         return
 
-    context.edit_message(
-        chat_id,
-        message_id,
-        text,
-        reply_markup=reply_markup,
-    )
+    if replace:
+        context.replace_message(
+            chat_id,
+            message_id,
+            text,
+            reply_markup=reply_markup,
+        )
+    else:
+        context.edit_message(
+            chat_id,
+            message_id,
+            text,
+            reply_markup=reply_markup,
+        )
 
 
 def handle_menu_main(callback: dict, context: HandlerContext) -> None:
     """Вернуть пользователя на стартовый экран с главным меню."""
-    _edit_callback_message(
+    _show_callback_message(
         callback,
         context,
         context.welcome_text,
@@ -120,12 +130,18 @@ def handle_menu_main(callback: dict, context: HandlerContext) -> None:
 
 def handle_menu_program(callback: dict, context: HandlerContext) -> None:
     """Показать описание программ и предложить выбрать направление."""
-    _edit_callback_message(callback, context, PROGRAMS_TEXT, programs_keyboard())
+    _show_callback_message(callback, context, PROGRAMS_TEXT, programs_keyboard())
 
 
 def handle_menu_program_business(callback: dict, context: HandlerContext) -> None:
-    """Показать описание обучения для бизнеса и сотрудников."""
-    _edit_callback_message(callback, context, BUSINESS_TEXT, business_keyboard())
+    """Показать описание обучения для бизнеса и сотрудников новым сообщением."""
+    _show_callback_message(
+        callback,
+        context,
+        BUSINESS_TEXT,
+        business_keyboard(),
+        replace=True,
+    )
 
 
 def handle_menu_business_content(callback: dict, context: HandlerContext) -> None:
