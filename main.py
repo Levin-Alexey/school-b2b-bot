@@ -91,7 +91,7 @@ def replace_message(
     text: str,
     reply_markup: dict | None = None,
 ):
-    """Удалить старое сообщение и отправить новое."""
+    """Удалить старое сообщение - отправить новое."""
     delete_result = delete_message(chat_id, message_id)
     if not delete_result or delete_result.get("ok") is not True:
         print("TG ERROR | deleteMessage | could not remove previous menu message")
