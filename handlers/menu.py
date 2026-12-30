@@ -130,7 +130,9 @@ def handle_menu_main(callback: dict, context: HandlerContext) -> None:
 
 def handle_menu_program(callback: dict, context: HandlerContext) -> None:
     """Показать описание программ и предложить выбрать направление."""
-    _show_callback_message(callback, context, PROGRAMS_TEXT, programs_keyboard())
+    _show_callback_message(
+        callback, context, PROGRAMS_TEXT, programs_keyboard(), replace=True
+    )
 
 
 def handle_menu_program_business(callback: dict, context: HandlerContext) -> None:

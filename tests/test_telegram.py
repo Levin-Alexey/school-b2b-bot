@@ -3,6 +3,7 @@ import urllib.error
 from unittest.mock import MagicMock, patch
 
 import main
+from handlers import menu
 
 
 class TelegramRequestTests(unittest.TestCase):
@@ -41,6 +42,28 @@ class TelegramRequestTests(unittest.TestCase):
     def test_retries_must_be_positive(self):
         with self.assertRaises(ValueError):
             main.tg_request("sendMessage", {}, retries=0)
+
+
+class MenuTransitionTests(unittest.TestCase):
+    @patch("main.tg_request", return_value={"ok": True})
+    def test_program_menu_replaces_message(self, request):
+        main.handle_callback({
+            "id": "callback",
+            "data": "menu_program",
+            "message": {"chat": {"id": 42}, "message_id": 7},
+        })
+
+        self.assertEqual(
+            [call.args[0] for call in request.call_args_list],
+            ["answerCallbackQuery", "deleteMessage", "sendMessage"],
+        )
+        self.assertEqual(request.call_args_list[1].args[1], {"chat_id": 42, "message_id": 7})
+        self.assertEqual(request.call_args_list[2].args[1], {
+            "chat_id": 42,
+            "text": menu.PROGRAMS_TEXT,
+            "parse_mode": "HTML",
+            "reply_markup": menu.programs_keyboard(),
+        })
 
 
 if __name__ == "__main__":
