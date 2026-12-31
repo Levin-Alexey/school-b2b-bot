@@ -273,7 +273,7 @@ def handle_message(message: dict):
             set_state(user_id, menu_handlers.SUPPORT_STATE, data)
             send_message(
                 chat_id,
-                "Вопрос передан команде — скоро ответим прямо в этом чате.",
+                "Вопрос передан команде - скоро ответим прямо в этом чате.",
                 reply_markup=menu_handlers.question_keyboard(),
             )
         return
