@@ -120,6 +120,12 @@ def _show_callback_message(
 
 def handle_menu_main(callback: dict, context: HandlerContext) -> None:
     """Вернуть пользователя на стартовый экран с главным меню."""
+    message = callback.get("message") or {}
+    chat_id = (message.get("chat") or {}).get("id")
+    user_id = (callback.get("from") or {}).get("id") or chat_id
+    if user_id is not None:
+        context.clear_state(user_id)
+
     _show_callback_message(
         callback,
         context,
@@ -174,11 +180,6 @@ def handle_menu_program_development(callback: dict, context: HandlerContext) -> 
 
 def handle_menu_program_choose(callback: dict, context: HandlerContext) -> None:
     """Заглушка помощи с выбором программы."""
-    pass
-
-
-def handle_menu_company(callback: dict, context: HandlerContext) -> None:
-    """Подобрать обучение для компании; callback_data='menu_company'."""
     pass
 
 

@@ -12,19 +12,43 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Deploy function
+      - name: Deploy main bot
         uses: yc-actions/yc-sls-function@v3
         with:
           yc-sa-json-credentials: ${{ secrets.YC_SA_JSON_CREDENTIALS }}
           folder-id: ${{ secrets.YC_FOLDER_ID }}
           function-name: b2bai
+          service-account: aje4sgjssa7fa5up7ca1
+          environment: |
+            BOT_TOKEN=${{ secrets.BOT_TOKEN }}
+            SECRET_TOKEN=${{ secrets.SECRET_TOKEN }}
+            YMQ_QUEUE_URL=${{ secrets.YMQ_QUEUE_URL }}
+            AWS_ACCESS_KEY_ID=${{ secrets.YMQ_ACCESS_KEY_ID }}
+            AWS_SECRET_ACCESS_KEY=${{ secrets.YMQ_SECRET_ACCESS_KEY }}
           runtime: python312
           entrypoint: main.handler
           memory: 512Mb
-          execution-timeout: 10s
+          execution-timeout: 15s
           source-root: .
           exclude: |
             .git
             .github
             .gitignore
             README.md
+            worker
+
+      - name: Deploy amo worker
+        uses: yc-actions/yc-sls-function@v3
+        with:
+          yc-sa-json-credentials: ${{ secrets.YC_SA_JSON_CREDENTIALS }}
+          folder-id: ${{ secrets.YC_FOLDER_ID }}
+          function-name: b2bai-amo-worker
+          service-account: aje4sgjssa7fa5up7ca1
+          environment: |
+            LEAD_HANDLER_URL=${{ secrets.LEAD_HANDLER_URL }}
+            WEBHOOK_SECRET=${{ secrets.WEBHOOK_SECRET }}
+          runtime: python312
+          entrypoint: main.handler
+          memory: 256Mb
+          execution-timeout: 15s
+          source-root: worker

@@ -1,1 +1,3 @@
 ydb
+requests
+boto3

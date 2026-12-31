@@ -45,8 +45,9 @@ class TelegramRequestTests(unittest.TestCase):
 
 
 class MenuTransitionTests(unittest.TestCase):
+    @patch("main.clear_state")
     @patch("main.tg_request", return_value={"ok": True})
-    def test_menu_navigation_replaces_messages(self, request):
+    def test_menu_navigation_replaces_messages(self, request, clear_state):
         screens = (
             ("menu_program", menu.PROGRAMS_TEXT, menu.programs_keyboard()),
             ("menu_program_business", menu.BUSINESS_TEXT, menu.business_keyboard()),

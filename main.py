@@ -7,7 +7,14 @@ import urllib.request
 from handlers import HandlerContext
 from handlers import apply as apply_handlers
 from handlers import menu as menu_handlers
-from services.ydb_client import save_user_on_start
+from services.queue_client import push_lead_to_queue
+from services.ydb_client import (
+    clear_state,
+    get_state,
+    save_lead,
+    save_user_on_start,
+    set_state,
+)
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 SECRET_TOKEN = os.environ.get("SECRET_TOKEN", "")
@@ -137,10 +144,15 @@ WELCOME_TEXT = (
 
 def _handler_context() -> HandlerContext:
     return HandlerContext(
+        send_message=send_message,
         edit_message=edit_message,
         replace_message=replace_message,
         welcome_text=WELCOME_TEXT,
         main_menu_keyboard=main_menu_keyboard,
+        set_state=set_state,
+        clear_state=clear_state,
+        save_lead=save_lead,
+        push_lead_to_queue=push_lead_to_queue,
     )
 
 
@@ -153,21 +165,31 @@ def handle_message(message: dict):
     if not chat_id:
         return
 
+    user = message.get("from") or {}
+    user_id = user.get("id") or chat_id
+
     if text.startswith("/start"):
-        user = message.get("from") or {}
-        user_id = user.get("id") or chat_id
+        clear_state(user_id)
+        send_message(chat_id, WELCOME_TEXT, reply_markup=main_menu_keyboard())
         save_user_on_start(
             user_id,
             username=user.get("username", ""),
             first_name=user.get("first_name", ""),
         )
-        send_message(chat_id, WELCOME_TEXT, reply_markup=main_menu_keyboard())
-    else:
-        send_message(
-            chat_id,
-            "Выберите нужный раздел в меню ниже:",
-            reply_markup=main_menu_keyboard(),
+        return
+
+    state, data = get_state(user_id)
+    if state in apply_handlers.QUESTIONS:
+        apply_handlers.handle_apply_answer(
+            _handler_context(), chat_id, user_id, text, state, data
         )
+        return
+
+    send_message(
+        chat_id,
+        "Выберите нужный раздел в меню ниже:",
+        reply_markup=main_menu_keyboard(),
+    )
 
 
 CALLBACK_HANDLERS = {
@@ -180,7 +202,7 @@ CALLBACK_HANDLERS = {
     "menu_business_discuss": menu_handlers.handle_menu_business_discuss,
     "menu_program_development": menu_handlers.handle_menu_program_development,
     "menu_program_choose": menu_handlers.handle_menu_program_choose,
-    "menu_company": menu_handlers.handle_menu_company,
+    "menu_company": apply_handlers.handle_menu_apply,
     "menu_cases": menu_handlers.handle_menu_cases,
     "menu_formats": menu_handlers.handle_menu_formats,
     "menu_question": menu_handlers.handle_menu_question,
