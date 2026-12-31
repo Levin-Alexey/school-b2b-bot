@@ -71,7 +71,7 @@ def _ask(
 
 
 def handle_menu_apply(callback: dict, context: HandlerContext) -> None:
-    """Начать заявку; callback_data='menu_company' или 'menu_apply'."""
+    """Начать заявку; callback_data='menu_company', 'menu_apply' или 'menu_business_discuss'."""
     message = callback.get("message") or {}
     chat_id = (message.get("chat") or {}).get("id")
     message_id = message.get("message_id")
