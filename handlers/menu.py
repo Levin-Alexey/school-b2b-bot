@@ -29,6 +29,24 @@ BUSINESS_TEXT = (
 )
 
 
+SUPPORT_STATE = "support:chat"
+
+QUESTION_TEXT = (
+    "<b>Задать вопрос</b>\n\n"
+    "Напишите Ваш вопрос - "
+    "менеджер ответит прямо здесь. Вопросы обрабатываются в течение одного часа в рабочее время."
+)
+QUESTION_UNAVAILABLE_TEXT = "Не удалось открыть чат. Попробуйте чуть позже."
+
+
+def question_keyboard() -> dict:
+    return {
+        "inline_keyboard": [
+            [{"text": "⬅️ В главное меню", "callback_data": "menu_main"}]
+        ]
+    }
+
+
 def programs_keyboard() -> dict:
     return {
         "inline_keyboard": [
@@ -194,8 +212,21 @@ def handle_menu_formats(callback: dict, context: HandlerContext) -> None:
 
 
 def handle_menu_question(callback: dict, context: HandlerContext) -> None:
-    """Задать вопрос; callback_data='menu_question'."""
-    pass
+    """Включить чат с менеджером; callback_data='menu_question'."""
+    message = callback.get("message") or {}
+    chat_id = (message.get("chat") or {}).get("id")
+    if chat_id is None:
+        return
+
+    user_id = (callback.get("from") or {}).get("id") or chat_id
+    saved = context.set_state(user_id, SUPPORT_STATE, {"notified": False})
+    _show_callback_message(
+        callback,
+        context,
+        QUESTION_TEXT if saved else QUESTION_UNAVAILABLE_TEXT,
+        question_keyboard() if saved else context.main_menu_keyboard(),
+        replace=True,
+    )
 
 
 def handle_menu_integration(callback: dict, context: HandlerContext) -> None:

@@ -25,6 +25,7 @@ jobs:
             YMQ_QUEUE_URL=${{ secrets.YMQ_QUEUE_URL }}
             AWS_ACCESS_KEY_ID=${{ secrets.YMQ_ACCESS_KEY_ID }}
             AWS_SECRET_ACCESS_KEY=${{ secrets.YMQ_SECRET_ACCESS_KEY }}
+            SUPPORT_GROUP_ID=${{ secrets.SUPPORT_GROUP_ID }}
           runtime: python312
           entrypoint: main.handler
           memory: 512Mb

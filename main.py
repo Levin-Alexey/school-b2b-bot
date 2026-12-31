@@ -11,11 +11,16 @@ from services.queue_client import push_lead_to_queue
 from services.ydb_client import (
     clear_state,
     get_state,
+    get_topic_thread,
+    get_user_by_thread,
     save_lead,
+    save_topic_thread,
     save_user_on_start,
     set_state,
 )
 
+SOURCE = "edu"  # для будущего бота разработки будет "dev"
+SUPPORT_GROUP_ID = int(os.environ.get("SUPPORT_GROUP_ID") or "0")
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 SECRET_TOKEN = os.environ.get("SECRET_TOKEN", "")
 
@@ -109,6 +114,56 @@ def answer_callback(callback_query_id: str):
     return tg_request("answerCallbackQuery", {"callback_query_id": callback_query_id})
 
 
+def create_support_topic(user: dict) -> int | None:
+    first_name = (user.get("first_name") or "Пользователь").strip()
+    username = (user.get("username") or "").strip()
+    label = f"[Школа] {first_name}" + (f" (@{username})" if username else "")
+    title = label[:120]  # лимит Telegram на название топика — 128 символов
+
+    res = tg_request("createForumTopic", {
+        "chat_id": SUPPORT_GROUP_ID,
+        "name": title,
+    })
+    if res and res.get("ok"):
+        return res["result"]["message_thread_id"]
+    return None
+
+
+def forward_to_support_topic(user: dict, user_id: int, message_id: int) -> bool:
+    if not SUPPORT_GROUP_ID:
+        print("ERROR: SUPPORT_GROUP_ID is not set")
+        return False
+
+    thread_id = get_topic_thread(SOURCE, user_id)
+    if not thread_id:
+        thread_id = create_support_topic(user)
+        if not thread_id:
+            return False
+        save_topic_thread(SOURCE, user_id, thread_id)
+
+    res = tg_request("copyMessage", {
+        "chat_id": SUPPORT_GROUP_ID,
+        "from_chat_id": user_id,
+        "message_id": message_id,
+        "message_thread_id": thread_id,
+    })
+
+    # Если админ вручную удалил топик — создаём новый и повторяем
+    if not res or not res.get("ok"):
+        new_thread_id = create_support_topic(user)
+        if not new_thread_id:
+            return False
+        save_topic_thread(SOURCE, user_id, new_thread_id)
+        res = tg_request("copyMessage", {
+            "chat_id": SUPPORT_GROUP_ID,
+            "from_chat_id": user_id,
+            "message_id": message_id,
+            "message_thread_id": new_thread_id,
+        })
+
+    return bool(res and res.get("ok"))
+
+
 # --- Клавиатуры и тексты ---
 
 def main_menu_keyboard() -> dict:
@@ -159,13 +214,34 @@ def _handler_context() -> HandlerContext:
 # --- Обработка событий ---
 
 def handle_message(message: dict):
-    chat_id = (message.get("chat") or {}).get("id")
-    text = (message.get("text") or "").strip()
+    chat = message.get("chat") or {}
+    chat_id = chat.get("id")
+    user = message.get("from") or {}
 
     if not chat_id:
         return
 
-    user = message.get("from") or {}
+    # Ответ менеджера из группы поддержки
+    if SUPPORT_GROUP_ID and chat_id == SUPPORT_GROUP_ID:
+        if user.get("is_bot"):
+            return
+        thread_id = message.get("message_thread_id")
+        if not thread_id:
+            return  # General
+        target_user_id = get_user_by_thread(SOURCE, thread_id)
+        if not target_user_id:
+            return  # топик другого направления
+        tg_request("copyMessage", {
+            "chat_id": target_user_id,
+            "from_chat_id": SUPPORT_GROUP_ID,
+            "message_id": message["message_id"],
+        })
+        return
+
+    if chat.get("type") != "private":
+        return
+
+    text = (message.get("text") or "").strip()
     user_id = user.get("id") or chat_id
 
     if text.startswith("/start"):
@@ -183,6 +259,23 @@ def handle_message(message: dict):
         apply_handlers.handle_apply_answer(
             _handler_context(), chat_id, user_id, text, state, data
         )
+        return
+
+    if state == menu_handlers.SUPPORT_STATE:
+        if not forward_to_support_topic(user, user_id, message["message_id"]):
+            send_message(
+                chat_id,
+                "Не удалось передать вопрос. Попробуйте чуть позже.",
+                reply_markup=main_menu_keyboard(),
+            )
+        elif not data.get("notified"):
+            data["notified"] = True
+            set_state(user_id, menu_handlers.SUPPORT_STATE, data)
+            send_message(
+                chat_id,
+                "Вопрос передан команде — скоро ответим прямо в этом чате.",
+                reply_markup=menu_handlers.question_keyboard(),
+            )
         return
 
     send_message(

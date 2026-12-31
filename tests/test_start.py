@@ -13,7 +13,7 @@ class StartTests(unittest.TestCase):
         self, save_user, clear_state, send_message
     ):
         main.handle_message({
-            "chat": {"id": 100},
+            "chat": {"id": 100, "type": "private"},
             "from": {"id": 200, "username": "user", "first_name": "Name"},
             "text": "/start referral",
         })
@@ -30,7 +30,7 @@ class StartTests(unittest.TestCase):
     def test_start_without_sender_uses_chat_id(
         self, save_user, clear_state, send_message
     ):
-        main.handle_message({"chat": {"id": 100}, "text": "/start"})
+        main.handle_message({"chat": {"id": 100, "type": "private"}, "text": "/start"})
 
         save_user.assert_called_once_with(100, username="", first_name="")
         send_message.assert_called_once()
@@ -39,7 +39,7 @@ class StartTests(unittest.TestCase):
     @patch("main.get_state", return_value=("", {}))
     @patch("main.save_user_on_start")
     def test_other_message_does_not_save_user(self, save_user, get_state, send_message):
-        main.handle_message({"chat": {"id": 100}, "text": "hello"})
+        main.handle_message({"chat": {"id": 100, "type": "private"}, "text": "hello"})
 
         save_user.assert_not_called()
         send_message.assert_called_once()

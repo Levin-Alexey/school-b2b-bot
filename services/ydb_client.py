@@ -215,3 +215,85 @@ def save_lead(
     except Exception as e:
         print(f"YDB ERROR (save_lead): {type(e).__name__}: {e}")
         raise
+
+def get_topic_thread(source: str, user_id: int) -> int | None:
+    """Возвращает thread_id топика пользователя или None."""
+
+    def _callee(session):
+        query = session.prepare("""
+            DECLARE $source AS Utf8;
+            DECLARE $user_id AS Int64;
+            SELECT thread_id FROM user_topics
+            WHERE source = $source AND user_id = $user_id
+            LIMIT 1;
+        """)
+        res = session.transaction(ydb.SerializableReadWrite()).execute(
+            query,
+            {"$source": source, "$user_id": user_id},
+            commit_tx=True,
+        )
+        rows = res[0].rows if res else []
+        return int(rows[0].thread_id) if rows else None
+
+    try:
+        return get_pool().retry_operation_sync(_callee)
+    except Exception as e:
+        print(f"YDB ERROR (get_topic_thread): {type(e).__name__}: {e}")
+        return None
+
+
+def save_topic_thread(source: str, user_id: int, thread_id: int):
+    """Сохраняет или обновляет связку (source, user_id) -> thread_id."""
+    now_us = _now_us()
+
+    def _callee(session):
+        query = session.prepare("""
+            DECLARE $source AS Utf8;
+            DECLARE $user_id AS Int64;
+            DECLARE $thread_id AS Int64;
+            DECLARE $updated_at AS Timestamp;
+
+            UPSERT INTO user_topics (source, user_id, thread_id, updated_at)
+            VALUES ($source, $user_id, $thread_id, $updated_at);
+        """)
+        session.transaction(ydb.SerializableReadWrite()).execute(
+            query,
+            {
+                "$source": source,
+                "$user_id": user_id,
+                "$thread_id": int(thread_id),
+                "$updated_at": now_us,
+            },
+            commit_tx=True,
+        )
+
+    try:
+        get_pool().retry_operation_sync(_callee)
+    except Exception as e:
+        print(f"YDB ERROR (save_topic_thread): {type(e).__name__}: {e}")
+
+
+def get_user_by_thread(source: str, thread_id: int) -> int | None:
+    """По thread_id топика находит user_id для пересылки ответа админа."""
+
+    def _callee(session):
+        query = session.prepare("""
+            DECLARE $source AS Utf8;
+            DECLARE $thread_id AS Int64;
+            SELECT user_id FROM user_topics VIEW idx_source_thread
+            WHERE source = $source AND thread_id = $thread_id
+            LIMIT 1;
+        """)
+        res = session.transaction(ydb.SerializableReadWrite()).execute(
+            query,
+            {"$source": source, "$thread_id": int(thread_id)},
+            commit_tx=True,
+        )
+        rows = res[0].rows if res else []
+        return int(rows[0].user_id) if rows else None
+
+    try:
+        return get_pool().retry_operation_sync(_callee)
+    except Exception as e:
+        print(f"YDB ERROR (get_user_by_thread): {type(e).__name__}: {e}")
+        return None

@@ -45,7 +45,11 @@ class ApplyFlowTests(unittest.TestCase):
 
     def answer(self, text):
         self.calls.clear()
-        main.handle_message({"chat": {"id": 100}, "from": {"id": 200}, "text": text})
+        main.handle_message({
+            "chat": {"id": 100, "type": "private"},
+            "from": {"id": 200},
+            "text": text,
+        })
 
     def sent_text(self):
         return self.calls[-1][1]["text"]
