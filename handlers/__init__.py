@@ -13,6 +13,7 @@ class HandlerContext:
     replace_message: Callable[..., dict | None]
     welcome_text: str
     main_menu_keyboard: Callable[[], dict]
+    get_state: Callable[[int], tuple[str, dict]]
     set_state: Callable[..., bool]
     clear_state: Callable[[int], object]
     save_lead: Callable[..., str]

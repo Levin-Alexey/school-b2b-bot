@@ -36,11 +36,11 @@ class ApplyFlowTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def press(self, data):
+    def press(self, data, message_id=7):
         main.handle_callback({
             "data": data,
             "from": {"id": 200},
-            "message": {"chat": {"id": 100}, "message_id": 7},
+            "message": {"chat": {"id": 100}, "message_id": message_id},
         })
 
     def answer(self, text):
@@ -66,6 +66,18 @@ class ApplyFlowTests(unittest.TestCase):
             self.assertEqual(self.sent_text(), apply.QUESTIONS[state])
 
         self.answer("Обучить отдел продаж")
+        self.assertEqual(self.states[200][0], apply.CONSENT_STATE)
+        self.assertIn('href="https://b2bai.neuronai.pro/politika-obrabotki-personalnyh-dannyh-telegram/"', self.sent_text())
+        self.assertIn('href="https://b2bai.neuronai.pro/soglasie-na-obrabotku-personalnyh-dannyh-telegram/"', self.sent_text())
+        self.save_lead.assert_not_called()
+        self.push.assert_not_called()
+        prompt_id = self.states[200][1]["prompt_id"]
+        self.press("apply_submit", prompt_id)
+        self.save_lead.assert_not_called()
+        self.press("apply_consent", prompt_id)
+        self.assertTrue(self.states[200][1]["consent"])
+        self.assertIn("☑️", self.calls[-1][1]["reply_markup"]["inline_keyboard"][0][0]["text"])
+        self.press("apply_submit", prompt_id)
 
         self.save_lead.assert_called_once_with(
             200, "Иван", "@ivan", "Обучить отдел продаж", status="queued"
@@ -79,6 +91,49 @@ class ApplyFlowTests(unittest.TestCase):
         })
         self.assertEqual(self.sent_text(), apply.SUCCESS_TEXT)
         self.assertEqual(self.states, {})
+        self.press("apply_submit", prompt_id)
+        self.save_lead.assert_called_once()
+
+    def test_revoked_consent_and_stale_buttons_cannot_submit(self):
+        self.states[200] = (apply.CONSENT_STATE, {
+            "prompt_id": 5, "name": "Иван", "contact": "@ivan",
+            "description": "задача", "consent": False,
+        })
+        self.press("apply_consent", 6)
+        self.press("apply_submit", 6)
+        self.assertFalse(self.states[200][1]["consent"])
+        self.press("apply_consent", 5)
+        self.press("apply_consent", 5)
+        self.press("apply_submit", 5)
+        self.save_lead.assert_not_called()
+        self.push.assert_not_called()
+
+    def test_consent_state_write_failure_does_not_allow_submit(self):
+        self.states[200] = (apply.CONSENT_STATE, {
+            "prompt_id": 5, "name": "Иван", "contact": "@ivan",
+            "description": "задача", "consent": False,
+        })
+        with patch.object(main, "set_state", return_value=False):
+            self.press("apply_consent", 5)
+        self.assertIn("Не удалось", self.sent_text())
+        self.press("apply_submit", 5)
+        self.save_lead.assert_not_called()
+
+    def test_all_entry_points_require_consent_and_can_cancel(self):
+        for entry in ("menu_company", "menu_apply", "menu_business_discuss"):
+            with self.subTest(entry=entry):
+                self.press(entry)
+                self.answer("Иван")
+                self.answer("@ivan")
+                self.answer("задача")
+                self.assertEqual(self.states[200][0], apply.CONSENT_STATE)
+                prompt_id = self.states[200][1]["prompt_id"]
+                self.press("menu_main", prompt_id)
+                self.press("apply_consent", prompt_id)
+                self.press("apply_submit", prompt_id)
+                self.assertEqual(self.states, {})
+                self.save_lead.assert_not_called()
+                self.push.assert_not_called()
 
     def test_cancel_stops_form(self):
         self.press("menu_apply")
@@ -103,8 +158,11 @@ class ApplyFlowTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.save_lead.side_effect = save_error
                 self.push.return_value = False
-                self.states[200] = (apply.TASK_STATE, {"prompt_id": 5})
-                self.answer("задача")
+                self.states[200] = (apply.CONSENT_STATE, {
+                    "prompt_id": 5, "name": "Иван", "contact": "@ivan",
+                    "description": "задача", "consent": True,
+                })
+                self.press("apply_submit", 5)
 
                 self.assertEqual(self.sent_text(), expected)
                 self.assertEqual(self.states, {})

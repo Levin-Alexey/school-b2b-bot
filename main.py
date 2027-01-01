@@ -204,6 +204,7 @@ def _handler_context() -> HandlerContext:
         replace_message=replace_message,
         welcome_text=WELCOME_TEXT,
         main_menu_keyboard=main_menu_keyboard,
+        get_state=get_state,
         set_state=set_state,
         clear_state=clear_state,
         save_lead=save_lead,
@@ -261,6 +262,13 @@ def handle_message(message: dict):
         )
         return
 
+    if state == apply_handlers.CONSENT_STATE:
+        send_message(
+            chat_id,
+            "Чтобы отправить заявку, отметьте согласие и нажмите «Отправить заявку».",
+        )
+        return
+
     if state == menu_handlers.SUPPORT_STATE:
         if not forward_to_support_topic(user, user_id, message["message_id"]):
             send_message(
@@ -303,6 +311,16 @@ CALLBACK_HANDLERS = {
     "menu_business_discuss": apply_handlers.handle_menu_apply,
     "menu_program_development": menu_handlers.handle_menu_program_development,
     "menu_development_topics": menu_handlers.handle_menu_development_topics,
+    "menu_dev_topic_01": menu_handlers.handle_menu_dev_topic_01,
+    "menu_dev_topic_02": menu_handlers.handle_menu_dev_topic_02,
+    "menu_dev_topic_03": menu_handlers.handle_menu_dev_topic_03,
+    "menu_dev_topic_04": menu_handlers.handle_menu_dev_topic_04,
+    "menu_dev_topic_05": menu_handlers.handle_menu_dev_topic_05,
+    "menu_dev_topic_06": menu_handlers.handle_menu_dev_topic_06,
+    "menu_dev_topic_07": menu_handlers.handle_menu_dev_topic_07,
+    "menu_dev_topic_08": menu_handlers.handle_menu_dev_topic_08,
+    "menu_dev_topic_09": menu_handlers.handle_menu_dev_topic_09,
+    "menu_dev_topic_10": menu_handlers.handle_menu_dev_topic_10,
     "menu_development_results": menu_handlers.handle_menu_development_results,
     "menu_development_format": menu_handlers.handle_menu_development_format,
     "menu_program_choose": menu_handlers.handle_menu_program_choose,
@@ -313,6 +331,8 @@ CALLBACK_HANDLERS = {
     "menu_integration": menu_handlers.handle_menu_integration,
     "menu_privacy": menu_handlers.handle_menu_privacy,
     "menu_apply": apply_handlers.handle_menu_apply,
+    "apply_consent": apply_handlers.handle_consent_toggle,
+    "apply_submit": apply_handlers.handle_consent_submit,
 }
 
 
