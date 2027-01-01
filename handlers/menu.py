@@ -380,6 +380,81 @@ DEV_TOPIC_10_TEXT = (
     "Разработчики смогут проектировать безопасную и масштабируемую архитектуру для ИИ-продуктов компании, снижая риски утечек, простоев и непредсказуемого поведения моделей."
 )
 
+DEVELOPMENT_RESULTS_TEXT = (
+    "📈 Результаты технического обучения\n"
+    "В зависимости от выбранной программы ваша команда сможет:\n"
+    " Проектировать архитектуру ИИ-решений.\n"
+    " Интегрировать языковые модели в корпоративные системы.\n"
+    " Создавать собственные RAG-системы.\n"
+    " Разрабатывать ИИ-агентов и ассистентов.\n"
+    " Автоматизировать бизнес-процессы.\n"
+    " Работать с векторными базами данных.\n"
+    " Развёртывать и сопровождать ИИ-решения.\n"
+    " Учитывать требования безопасности и конфиденциальности.\n\n"
+    "Что получает компания:\n"
+    " Развитие собственных технических компетенций.\n"
+    " Снижение зависимости от внешних подрядчиков.\n"
+    " Понимание архитектуры и возможностей ИИ.\n"
+    " Практический опыт разработки.\n"
+    " Основу для дальнейшего создания корпоративных ИИ-продуктов."
+)
+
+DEVELOPMENT_FORMAT_TEXT = (
+    "🏢 Формат технического обучения\n"
+    "Каждая техническая программа разрабатывается индивидуально под задачи компании.\n\n"
+    "Этапы организации обучения:\n"
+    "1. Анализ потребностей\n"
+    "Определяем цели компании, технические задачи и уровень подготовки команды.\n"
+    "2. Разработка программы\n"
+    "Подбираем необходимые технологии, инструменты и практические задания.\n"
+    "3. Подготовка инфраструктуры\n"
+    "Определяем среду разработки, необходимое программное обеспечение и сервисы.\n"
+    "4. Проведение обучения\n"
+    "Изучаем теорию, разбираем архитектуру и выполняем практические задания.\n"
+    "5. Итоговая практика\n"
+    "Закрепляем полученные знания на примере выбранного ИИ-решения.\n"
+    "Количество занятий, продолжительность обучения и технологический стек согласовываются индивидуально."
+)
+
+CASES_TEXT = (
+    "Мы не просто читаем лекции, а обучаем команды на их реальных задачах. "
+    "Вот примеры проектов, которые наши выпускники собрали прямо во время обучения:"
+)
+
+CASE_LEASING_TEXT = (
+    " Задача: Научить команду работать с большими объемами договоров, регламентов и внутренних документов.\n"
+    " Что сделали: Обучили сборке собственной RAG-системы на базе корпоративных документов с учетом требований безопасности.\n"
+    " Результат: Сотрудники получили рабочий инструмент для быстрого поиска ответов по внутренней базе знаний без ручного перебора файлов."
+)
+
+CASE_NPF_TEXT = (
+    " Задача: Сократить объем рутинной работы и ускорить обработку типовых запросов между отделами.\n"
+    " Что сделали: Провели практическое обучение по созданию автоматизаций на базе n8n и связке сценариев с ИИ.\n"
+    " Результат: Команда научилась самостоятельно собирать рабочие цепочки, автоматизирующие сбор, обработку и передачу данных."
+)
+
+CASE_LOGISTICS_TEXT = (
+    " Задача: Разгрузить сотрудников от повторяющихся многошаговых задач в ежедневной операционной работе.\n"
+    " Что сделали: Обучили проектированию, настройке и безопасному внедрению ИИ-агентов под бизнес-процессы компании.\n"
+    " Результат: В команде появились специалисты, способные запускать и поддерживать агентов для автоматизации рабочих сценариев."
+)
+
+CASE_CONSTRUCTION_TEXT = (
+    " Задача: Ускорить работу финансового отдела с документами, отчетами и регулярными проверками данных.\n"
+    " Что сделали: Обучили созданию специализированных ИИ-агентов для финансовых задач с четким разделением ролей и проверкой расчетов.\n"
+    " Результат: Финансовый отдел получил готовые сценарии для ускорения рутины и научился самостоятельно развивать ИИ-инструменты под свои процессы."
+)
+
+FORMATS_TEXT = (
+    "💼 Формат и стоимость\n"
+    "Обучение проходит полностью в онлайн-формате. Это позволяет комфортно встроить занятия в рабочий график команды, подключаться из любого офиса или из дома и сразу отрабатывать навыки на практике.\n\n"
+    "Мы не работаем по жестким шаблонам: каждую программу адаптируем под задачи, уровень и процессы именно вашей компании.\n\n"
+    "Из чего складывается стоимость:\n"
+    " Объема программы и количества часов\n"
+    " Выбранного практического проекта и глубины проработки задач\n\n"
+    "Оставьте заявку, чтобы мы обсудили ваши цели и подготовили понятный расчет стоимости под ваш запрос."
+)
+
 
 SUPPORT_STATE = "support:chat"
 
@@ -390,11 +465,38 @@ QUESTION_TEXT = (
 )
 QUESTION_UNAVAILABLE_TEXT = "Не удалось открыть чат. Попробуйте чуть позже."
 
+PRIVACY_TEXT = (
+    "📄 Правовые документы\n\n"
+    "Здесь собраны правовые документы компании, а также можно задать вопрос менеджеру."
+)
+
 
 def question_keyboard() -> dict:
     return {
         "inline_keyboard": [
             [{"text": "⬅️ В главное меню", "callback_data": "menu_main"}]
+        ]
+    }
+
+
+def privacy_keyboard() -> dict:
+    return {
+        "inline_keyboard": [
+            [{"text": "💬 Задать вопрос", "callback_data": "menu_question"}],
+            [
+                {
+                    "text": "📄 Политика ПД",
+                    "url": "https://b2bai.neuronai.pro/politika-obrabotki-personalnyh-dannyh-telegram/",
+                }
+            ],
+            [
+                {
+                    "text": "✅ Согласие",
+                    "url": "https://b2bai.neuronai.pro/soglasie-na-obrabotku-personalnyh-dannyh-telegram/",
+                }
+            ],
+            [{"text": "🌐 Наш сайт", "url": "http://b2bai.neuronai.pro/"}],
+            [{"text": "🏠 Главное меню", "callback_data": "menu_main"}],
         ]
     }
 
@@ -535,6 +637,50 @@ def dev_topic_details_keyboard() -> dict:
         "inline_keyboard": [
             [{"text": "🎯 Обсудить обучение", "callback_data": "menu_business_discuss"}],
             [{"text": "Все модули программы", "callback_data": "menu_development_topics"}],
+        ]
+    }
+
+
+def development_details_keyboard() -> dict:
+    return {
+        "inline_keyboard": [
+            [{"text": "🎯 Обсудить обучение", "callback_data": "menu_business_discuss"}],
+            [{"text": "О программе", "callback_data": "menu_program_development"}],
+        ]
+    }
+
+
+def cases_keyboard() -> dict:
+    return {
+        "inline_keyboard": [
+            [{"text": "Лизинговая компания", "callback_data": "menu_case_leasing"}],
+            [
+                {
+                    "text": "Негосударственный пенсионный фонд (НПФ)",
+                    "callback_data": "menu_case_npf",
+                }
+            ],
+            [{"text": "Логистическая компания", "callback_data": "menu_case_logistics"}],
+            [{"text": "Строительная компания", "callback_data": "menu_case_construction"}],
+            [{"text": "Главное меню", "callback_data": "menu_main"}],
+        ]
+    }
+
+
+def case_details_keyboard() -> dict:
+    return {
+        "inline_keyboard": [
+            [{"text": "Все кейсы", "callback_data": "menu_cases"}],
+            [{"text": "🎯 Обсудить обучение", "callback_data": "menu_business_discuss"}],
+        ]
+    }
+
+
+def formats_keyboard() -> dict:
+    return {
+        "inline_keyboard": [
+            [{"text": "🎯 Обсудить обучение", "callback_data": "menu_business_discuss"}],
+            [{"text": "Главное меню", "callback_data": "menu_main"}],
         ]
     }
 
@@ -858,13 +1004,25 @@ def handle_menu_dev_topic_10(callback: dict, context: HandlerContext) -> None:
 
 
 def handle_menu_development_results(callback: dict, context: HandlerContext) -> None:
-    """Заглушка результатов обучения разработке ИИ-решений."""
-    pass
+    """Показать результаты технического обучения новым сообщением."""
+    _show_callback_message(
+        callback,
+        context,
+        DEVELOPMENT_RESULTS_TEXT,
+        development_details_keyboard(),
+        replace=True,
+    )
 
 
 def handle_menu_development_format(callback: dict, context: HandlerContext) -> None:
-    """Заглушка формата обучения разработке ИИ-решений."""
-    pass
+    """Показать формат технического обучения новым сообщением."""
+    _show_callback_message(
+        callback,
+        context,
+        DEVELOPMENT_FORMAT_TEXT,
+        development_details_keyboard(),
+        replace=True,
+    )
 
 
 def handle_menu_program_choose(callback: dict, context: HandlerContext) -> None:
@@ -873,13 +1031,69 @@ def handle_menu_program_choose(callback: dict, context: HandlerContext) -> None:
 
 
 def handle_menu_cases(callback: dict, context: HandlerContext) -> None:
-    """Кейсы и результаты; callback_data='menu_cases'."""
-    pass
+    """Показать список кейсов новым сообщением."""
+    _show_callback_message(
+        callback,
+        context,
+        CASES_TEXT,
+        cases_keyboard(),
+        replace=True,
+    )
+
+
+def handle_menu_case_leasing(callback: dict, context: HandlerContext) -> None:
+    """Показать кейс лизинговой компании новым сообщением."""
+    _show_callback_message(
+        callback,
+        context,
+        CASE_LEASING_TEXT,
+        case_details_keyboard(),
+        replace=True,
+    )
+
+
+def handle_menu_case_npf(callback: dict, context: HandlerContext) -> None:
+    """Показать кейс НПФ новым сообщением."""
+    _show_callback_message(
+        callback,
+        context,
+        CASE_NPF_TEXT,
+        case_details_keyboard(),
+        replace=True,
+    )
+
+
+def handle_menu_case_logistics(callback: dict, context: HandlerContext) -> None:
+    """Показать кейс логистической компании новым сообщением."""
+    _show_callback_message(
+        callback,
+        context,
+        CASE_LOGISTICS_TEXT,
+        case_details_keyboard(),
+        replace=True,
+    )
+
+
+def handle_menu_case_construction(callback: dict, context: HandlerContext) -> None:
+    """Показать кейс строительной компании новым сообщением."""
+    _show_callback_message(
+        callback,
+        context,
+        CASE_CONSTRUCTION_TEXT,
+        case_details_keyboard(),
+        replace=True,
+    )
 
 
 def handle_menu_formats(callback: dict, context: HandlerContext) -> None:
-    """Формат и стоимость; callback_data='menu_formats'."""
-    pass
+    """Показать формат и стоимость новым сообщением."""
+    _show_callback_message(
+        callback,
+        context,
+        FORMATS_TEXT,
+        formats_keyboard(),
+        replace=True,
+    )
 
 
 def handle_menu_question(callback: dict, context: HandlerContext) -> None:
@@ -900,11 +1114,12 @@ def handle_menu_question(callback: dict, context: HandlerContext) -> None:
     )
 
 
-def handle_menu_integration(callback: dict, context: HandlerContext) -> None:
-    """Внедрение ИИ под ключ; callback_data='menu_integration'."""
-    pass
-
-
 def handle_menu_privacy(callback: dict, context: HandlerContext) -> None:
     """Правовые документы; callback_data='menu_privacy'."""
-    pass
+    _show_callback_message(
+        callback,
+        context,
+        PRIVACY_TEXT,
+        privacy_keyboard(),
+        replace=True,
+    )

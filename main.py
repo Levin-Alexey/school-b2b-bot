@@ -174,7 +174,7 @@ def main_menu_keyboard() -> dict:
             [{"text": "📊 Кейсы и результаты", "callback_data": "menu_cases"}],
             [{"text": "💼 Формат и стоимость", "callback_data": "menu_formats"}],
             [{"text": "💬 Задать вопрос", "callback_data": "menu_question"}],
-            [{"text": "🤖 Внедрение ИИ под ключ", "callback_data": "menu_integration"}],
+            [{"text": "🤖 Внедрение ИИ под ключ", "url": "https://neuronai.pro/"}],
             [{"text": "📄 Правовые документы", "callback_data": "menu_privacy"}],
         ]
     }
@@ -326,9 +326,12 @@ CALLBACK_HANDLERS = {
     "menu_program_choose": menu_handlers.handle_menu_program_choose,
     "menu_company": apply_handlers.handle_menu_apply,
     "menu_cases": menu_handlers.handle_menu_cases,
+    "menu_case_leasing": menu_handlers.handle_menu_case_leasing,
+    "menu_case_npf": menu_handlers.handle_menu_case_npf,
+    "menu_case_logistics": menu_handlers.handle_menu_case_logistics,
+    "menu_case_construction": menu_handlers.handle_menu_case_construction,
     "menu_formats": menu_handlers.handle_menu_formats,
     "menu_question": menu_handlers.handle_menu_question,
-    "menu_integration": menu_handlers.handle_menu_integration,
     "menu_privacy": menu_handlers.handle_menu_privacy,
     "menu_apply": apply_handlers.handle_menu_apply,
     "apply_consent": apply_handlers.handle_consent_toggle,
