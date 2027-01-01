@@ -37,6 +37,36 @@ class SupportChatTests(unittest.TestCase):
         set_state.assert_called_once_with(200, menu.SUPPORT_STATE, {"notified": False})
         self.assertEqual(request.call_args.args[1]["text"], menu.QUESTION_TEXT)
 
+    @patch("main.get_state", return_value=(menu.SUPPORT_STATE, {"notified": False}))
+    @patch("main.forward_to_support_topic", return_value=True)
+    @patch("main.set_state", return_value=True)
+    def test_manager_command_opens_chat_and_forwards_question(
+        self, set_state, forward, get_state, request
+    ):
+        main.handle_message({
+            "message_id": 4,
+            "chat": {"id": 200, "type": "private"},
+            "from": {"id": 200},
+            "text": "/manager",
+        })
+        set_state.assert_called_once_with(200, menu.SUPPORT_STATE, {"notified": False})
+        self.assertEqual(request.call_args.args[1]["text"], menu.QUESTION_TEXT)
+        self.assertEqual(request.call_args.args[1]["reply_markup"], menu.question_keyboard())
+        forward.assert_not_called()
+        self.private_message()
+        forward.assert_called_once_with({"id": 200}, 200, 5)
+
+    @patch("main.get_state")
+    @patch("main.set_state", return_value=False)
+    def test_manager_command_reports_state_failure(self, set_state, get_state, request):
+        main.handle_message({
+            "chat": {"id": 200, "type": "private"},
+            "from": {"id": 200},
+            "text": "/manager",
+        })
+        self.assertEqual(request.call_args.args[1]["text"], menu.QUESTION_UNAVAILABLE_TEXT)
+        get_state.assert_not_called()
+
     @patch("main.set_state")
     @patch("main.get_topic_thread", return_value=33)
     def test_question_is_forwarded_and_acknowledged_once(

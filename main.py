@@ -255,6 +255,11 @@ def handle_message(message: dict):
         )
         return
 
+    if text and text.split(maxsplit=1)[0].split("@", 1)[0] == "/manager":
+        question_text, keyboard = menu_handlers.start_question(user_id, _handler_context())
+        send_message(chat_id, question_text, reply_markup=keyboard)
+        return
+
     state, data = get_state(user_id)
     if state in apply_handlers.QUESTIONS:
         apply_handlers.handle_apply_answer(

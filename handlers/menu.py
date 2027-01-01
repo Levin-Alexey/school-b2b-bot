@@ -1096,20 +1096,28 @@ def handle_menu_formats(callback: dict, context: HandlerContext) -> None:
     )
 
 
+def start_question(user_id: int, context: HandlerContext) -> tuple[str, dict]:
+    saved = context.set_state(user_id, SUPPORT_STATE, {"notified": False})
+    return (
+        QUESTION_TEXT if saved else QUESTION_UNAVAILABLE_TEXT,
+        question_keyboard() if saved else context.main_menu_keyboard(),
+    )
+
+
 def handle_menu_question(callback: dict, context: HandlerContext) -> None:
     """Включить чат с менеджером; callback_data='menu_question'."""
     message = callback.get("message") or {}
     chat_id = (message.get("chat") or {}).get("id")
-    if chat_id is None:
+    if chat_id is None or message.get("message_id") is None:
         return
 
     user_id = (callback.get("from") or {}).get("id") or chat_id
-    saved = context.set_state(user_id, SUPPORT_STATE, {"notified": False})
+    text, keyboard = start_question(user_id, context)
     _show_callback_message(
         callback,
         context,
-        QUESTION_TEXT if saved else QUESTION_UNAVAILABLE_TEXT,
-        question_keyboard() if saved else context.main_menu_keyboard(),
+        text,
+        keyboard,
         replace=True,
     )
 
